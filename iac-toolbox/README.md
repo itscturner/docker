@@ -1,8 +1,8 @@
-# IaC Toolbox Container (Red Hat UBI 10)
+# IaC Toolbox Container
 
 An enterprise-ready container image built on **Red Hat Universal Base Image (UBI) 10 Standard** that bundles **Ansible**, **ansible-lint**, **Terraform**, and **TFLint** along with pre-installed Ansible collections and a local Terraform provider mirror.
 
-Designed for local Infrastructure-as-Code (IaC) development and CI/CD pipelines using either **Docker** or **Podman**.
+Designed for local Infrastructure-as-Code (IaC) development and CI/CD pipelines.
 
 ---
 
@@ -24,8 +24,8 @@ Designed for local Infrastructure-as-Code (IaC) development and CI/CD pipelines 
 
 ## Included Tools & Configuration
 
-* **Base Image:** `redhat.com` (uses standard `dnf` and inherits the default `/bin/bash` shell)
-* **User:** Non-root user `ansible` (UID `1000` / GID `1000`)
+* **Base Image:** `redhat/ubi10:latest`
+* **User:** `ansible` (UID `1000` / GID `1000`)
 * **Working Directory:** `/workspace`
 * **Runtime & Utilities:** Python 3.12, `pip3`, `git`, `openssh-clients`, `unzip`, `tar`, `gzip`
 * **Installed Tools:**
@@ -50,8 +50,6 @@ Designed for local Infrastructure-as-Code (IaC) development and CI/CD pipelines 
 
 ```bash
 docker build -t iac-toolbox:latest .
-# or with Podman
-podman build -t iac-toolbox:latest .
 ```
 
 ### Custom Versions or ARM64 Architecture
@@ -70,7 +68,7 @@ docker build \
 
 ## Usage
 
-Because the image inherits the default `/bin/bash` behavior from Red Hat UBI 10 without a restrictive `ENTRYPOINT`, you can either launch an interactive shell or pass commands directly.
+Because the image inherits the default `/bin/bash` behavior from Red Hat UBI 10, you can either launch an interactive shell or pass commands directly.
 
 ### Interactive Shell
 
@@ -122,11 +120,3 @@ docker image inspect iac-toolbox:latest --format '{{json .Config.Labels}}'
   ```bash
   podman run --rm --userns=keep-id -v "$(pwd):/workspace:Z" iac-toolbox:latest terraform plan
   ```
-
----
-
-## Customization
-
-* **Updating or Adding Terraform Providers:** Edit `providers.tf` with the desired provider versions and add the corresponding registry paths to the `include` list in `terraformrc`, then rebuild the image.
-* **Additional Ansible Collections:** Append collection names to the `ansible-galaxy collection install` command in the `Dockerfile`, or copy a `requirements.yml` file into the build context and run `ansible-galaxy collection install -r requirements.yml`.
-* **Offline TFLint Plugins:** Copy your `.tflint.hcl` file into `/workspace` during the image build and run `tflint --init` as the `ansible` user to pre-cache provider rulesets inside `/home/ansible/.tflint.d`.
